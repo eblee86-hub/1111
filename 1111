@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 단어 20개 테스트</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            margin: 0;
+        }
+        .box {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .info {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+        .q {
+            background: #f9f9f9;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+        }
+        .q.ok {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        .q.no {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        .word {
+            font-size: 26px;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            margin: 10px 0;
+            color: #667eea;
+        }
+        .opt {
+            padding: 12px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin: 8px 0;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .opt:hover {
+            border-color: #667eea;
+        }
+        .opt.sel {
+            border-color: #667eea;
+            background: #e7eafe;
+        }
+        .opt.good {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+        .opt.bad {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+        .ans {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+        .ans.show {
+            display: block;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .result {
+            display: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .result.show {
+            display: block;
+        }
+        .big {
+            font-size: 50px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .timer {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="timer" id="timer">0:00</div>
+    
+    <div class="box">
+        <h1>📚 오늘의 단어 20개 테스트</h1>
+        <div class="subtitle">빈칸추론/낱말선택/대의파악/요약 최중요 단어 (B2~C1)</div>
+        
+        <div class="info">
+            <p><b>문제 수:</b> 20문제</p>
+            <p><b>선지 구성:</b> 반의어 + 형태유사 + 무관한 단어</p>
+            <p><b>학년 반 번호:</b></p>
+            <input type="text" id="name" placeholder="예: 2학년 3반 15번">
+        </div>
+
+        <!-- 문제 1 -->
+        <div class="q" id="q1">
+            <p><b>문제 1</b></p>
+            <div class="word">sanitation</div>
+            <div class="opt" onclick="pick(1,1)">① 제재</div>
+            <div class="opt" onclick="pick(1,2)">② 위생, 공중위생</div>
+            <div class="opt" onclick="pick(1,3)">③ 오염</div>
+            <div class="opt" onclick="pick(1,4)">④ 장식</div>
+            <div class="ans" id="a1"><b>정답:</b> ② 위생, 공중위생 | 반의어: ③오염 | 유사: ①제재(sanction)</div>
+        </div>
+
+        <!-- 문제 2 -->
+        <div class="q" id="q2">
+            <p><b>문제 2</b></p>
+            <div class="word">demonstrate</div>
+            <div class="opt" onclick="pick(2,1)">① 장식하다</div>
+            <div class="opt" onclick="pick(2,2)">② 입증하다, 보여주다</div>
+            <div class="opt" onclick="pick(2,3)">③ 숨기다</div>
+            <div class="opt" onclick="pick(2,4)">④ 파괴하다</div>
+            <div class="ans" id="a2"><b>정답:</b> ② 입증하다, 보여주다 | 반의어: ③숨기다 | 유사: ①장식하다(decorate)</div>
+        </div>
+
+        <!-- 문제 3 -->
+        <div class="q" id="q3">
+            <p><b>문제 3</b></p>
+            <div class="word">substantial</div>
+            <div class="opt" onclick="pick(3,1)">① 대체물</div>
+            <div class="opt" onclick="pick(3,2)">② 상당한, 중요한</div>
+            <div class="opt" onclick="pick(3,3)">③ 사소한</div>
+            <div class="opt" onclick="pick(3,4)">④ 구조</div>
+            <div class="ans" id="a3"><b>정답:</b> ② 상당한, 중요한 | 반의어: ③사소한 | 유사: ①대체물(substitute)</div>
+        </div>
+
+        <!-- 문제 4 -->
+        <div class="q" id="q4">
+            <p><b>문제 4</b></p>
+            <div class="word">encounter</div>
+            <div class="opt" onclick="pick(4,1)">① 격려하다</div>
+            <div class="opt" onclick="pick(4,2)">② 회피하다</div>
+            <div class="opt" onclick="pick(4,3)">③ 마주치다</div>
+            <div class="opt" onclick="pick(4,4)">④ 계산하다</div>
+            <div class="ans" id="a4"><b>정답:</b> ③ 마주치다 | 반의어: ②회피하다 | 유사: ①격려하다(encourage)</div>
+        </div>
+
+        <!-- 문제 5 -->
+        <div class="q" id="q5">
+            <p><b>문제 5</b></p>
+            <div class="word">excessive</div>
+            <div class="opt" onclick="pick(5,1)">① 과도한</div>
+            <div class="opt" onclick="pick(5,2)">② 성공적인</div>
+            <div class="opt" onclick="pick(5,3)">③ 적절한</div>
+            <div class="opt" onclick="pick(5,4)">④ 배타적인</div>
+            <div class="ans" id="a5"><b>정답:</b> ① 과도한 | 반의어: ③적절한 | 유사: ④배타적인(exclusive)</div>
+        </div>
+
+        <!-- 문제 6 -->
+        <div class="q" id="q6">
+            <p><b>문제 6</b></p>
+            <div class="word">distinguish</div>
+            <div class="opt" onclick="pick(6,1)">① 구별하다</div>
+            <div class="opt" onclick="pick(6,2)">② 혼동하다</div>
+            <div class="opt" onclick="pick(6,3)">③ 소멸시키다</div>
+            <div class="opt" onclick="pick(6,4)">④ 방해하다</div>
+            <div class="ans" id="a6"><b>정답:</b> ① 구별하다 | 반의어: ②혼동하다 | 유사: ③소멸시키다(extinguish)</div>
+        </div>
+
+        <!-- 문제 7 -->
+        <div class="q" id="q7">
+            <p><b>문제 7</b></p>
+            <div class="word">detect</div>
+            <div class="opt" onclick="pick(7,1)">① 결함</div>
+            <div class="opt" onclick="pick(7,2)">② 감지하다, 발견하다</div>
+            <div class="opt" onclick="pick(7,3)">③ 놓치다</div>
+            <div class="opt" onclick="pick(7,4)">④ 장식하다</div>
+            <div class="ans" id="a7"><b>정답:</b> ② 감지하다, 발견하다 | 반의어: ③놓치다 | 유사: ①결함(defect)</div>
+        </div>
+
+        <!-- 문제 8 -->
+        <div class="q" id="q8">
+            <p><b>문제 8</b></p>
+            <div class="word">controversial</div>
+            <div class="opt" onclick="pick(8,1)">① 논란의 여지가 있는</div>
+            <div class="opt" onclick="pick(8,2)">② 대화의</div>
+            <div class="opt" onclick="pick(8,3)">③ 명백한</div>
+            <div class="opt" onclick="pick(8,4)">④ 전통적인</div>
+            <div class="ans" id="a8"><b>정답:</b> ① 논란의 여지가 있는 | 반의어: ③명백한 | 유사: ②대화의(conversational)</div>
+        </div>
+
+        <!-- 문제 9 -->
+        <div class="q" id="q9">
+            <p><b>문제 9</b></p>
+            <div class="word">exceed</div>
+            <div class="opt" onclick="pick(9,1)">① 성공하다</div>
+            <div class="opt" onclick="pick(9,2)">② 초과하다</div>
+            <div class="opt" onclick="pick(9,3)">③ 부족하다</div>
+            <div class="opt" onclick="pick(9,4)">④ 제외하다</div>
+            <div class="ans" id="a9"><b>정답:</b> ② 초과하다 | 반의어: ③부족하다 | 유사: ①성공하다(succeed)</div>
+        </div>
+
+        <!-- 문제 10 -->
+        <div class="q" id="q10">
+            <p><b>문제 10</b></p>
+            <div class="word">accomplish</div>
+            <div class="opt" onclick="pick(10,1)">① 동반하다</div>
+            <div class="opt" onclick="pick(10,2)">② 실패하다</div>
+            <div class="opt" onclick="pick(10,3)">③ 성취하다</div>
+            <div class="opt" onclick="pick(10,4)">④ 고발하다</div>
+            <div class="ans" id="a10"><b>정답:</b> ③ 성취하다 | 반의어: ②실패하다 | 유사: ①동반하다(accompany)</div>
+        </div>
+
+        <!-- 문제 11 -->
+        <div class="q" id="q11">
+            <p><b>문제 11</b></p>
+            <div class="word">collaboration</div>
+            <div class="opt" onclick="pick(11,1)">① 협력</div>
+            <div class="opt" onclick="pick(11,2)">② 경쟁</div>
+            <div class="opt" onclick="pick(11,3)">③ 정교함</div>
+            <div class="opt" onclick="pick(11,4)">④ 충돌</div>
+            <div class="ans" id="a11"><b>정답:</b> ① 협력 | 반의어: ②경쟁 | 유사: ③정교함(elaboration)</div>
+        </div>
+
+        <!-- 문제 12 -->
+        <div class="q" id="q12">
+            <p><b>문제 12</b></p>
+            <div class="word">accumulate</div>
+            <div class="opt" onclick="pick(12,1)">① 정확한</div>
+            <div class="opt" onclick="pick(12,2)">② 축적하다</div>
+            <div class="opt" onclick="pick(12,3)">③ 흩어지다</div>
+            <div class="opt" onclick="pick(12,4)">④ 비난하다</div>
+            <div class="ans" id="a12"><b>정답:</b> ② 축적하다 | 반의어: ③흩어지다 | 유사: ①정확한(accurate)</div>
+        </div>
+
+        <!-- 문제 13 -->
+        <div class="q" id="q13">
+            <p><b>문제 13</b></p>
+            <div class="word">objective</div>
+            <div class="opt" onclick="pick(13,1)">① 대상</div>
+            <div class="opt" onclick="pick(13,2)">② 주관적인</div>
+            <div class="opt" onclick="pick(13,3)">③ 객관적인</div>
+            <div class="opt" onclick="pick(13,4)">④ 반대하다</div>
+            <div class="ans" id="a13"><b>정답:</b> ③ 객관적인 | 반의어: ②주관적인 | 유사: ①대상(object)</div>
+        </div>
+
+        <!-- 문제 14 -->
+        <div class="q" id="q14">
+            <p><b>문제 14</b></p>
+            <div class="word">diversity</div>
+            <div class="opt" onclick="pick(14,1)">① 전환하다</div>
+            <div class="opt" onclick="pick(14,2)">② 다양성</div>
+            <div class="opt" onclick="pick(14,3)">③ 균일성</div>
+            <div class="opt" onclick="pick(14,4)">④ 분할</div>
+            <div class="ans" id="a14"><b>정답:</b> ② 다양성 | 반의어: ③균일성 | 유사: ①전환하다(divert)</div>
+        </div>
+
+        <!-- 문제 15 -->
+        <div class="q" id="q15">
+            <p><b>문제 15</b></p>
+            <div class="word">reluctant</div>
+            <div class="opt" onclick="pick(15,1)">① 관련된</div>
+            <div class="opt" onclick="pick(15,2)">② 꺼리는</div>
+            <div class="opt" onclick="pick(15,3)">③ 열망하는</div>
+            <div class="opt" onclick="pick(15,4)">④ 풍부한</div>
+            <div class="ans" id="a15"><b>정답:</b> ② 꺼리는 | 반의어: ③열망하는 | 유사: ①관련된(relevant)</div>
+        </div>
+
+        <!-- 문제 16 -->
+        <div class="q" id="q16">
+            <p><b>문제 16</b></p>
+            <div class="word">explicit</div>
+            <div class="opt" onclick="pick(16,1)">① 명시적인, 분명한</div>
+            <div class="opt" onclick="pick(16,2)">② 착취하다</div>
+            <div class="opt" onclick="pick(16,3)">③ 모호한</div>
+            <div class="opt" onclick="pick(16,4)">④ 폭발적인</div>
+            <div class="ans" id="a16"><b>정답:</b> ① 명시적인, 분명한 | 반의어: ③모호한 | 유사: ②착취하다(exploit)</div>
+        </div>
+
+        <!-- 문제 17 -->
+        <div class="q" id="q17">
+            <p><b>문제 17</b></p>
+            <div class="word">substitute</div>
+            <div class="opt" onclick="pick(17,1)">① 물질</div>
+            <div class="opt" onclick="pick(17,2)">② 대체하다</div>
+            <div class="opt" onclick="pick(17,3)">③ 유지하다</div>
+            <div class="opt" onclick="pick(17,4)">④ 빼다</div>
+            <div class="ans" id="a17"><b>정답:</b> ② 대체하다 | 반의어: ③유지하다 | 유사: ①물질(substance)</div>
+        </div>
+
+        <!-- 문제 18 -->
+        <div class="q" id="q18">
+            <p><b>문제 18</b></p>
+            <div class="word">undermine</div>
+            <div class="opt" onclick="pick(18,1)">① 결정하다</div>
+            <div class="opt" onclick="pick(18,2)">② 강화하다</div>
+            <div class="opt" onclick="pick(18,3)">③ 약화시키다</div>
+            <div class="opt" onclick="pick(18,4)">④ 강조하다</div>
+            <div class="ans" id="a18"><b>정답:</b> ③ 약화시키다 | 반의어: ②강화하다 | 유사: ①결정하다(determine)</div>
+        </div>
+
+        <!-- 문제 19 -->
+        <div class="q" id="q19">
+            <p><b>문제 19</b></p>
+            <div class="word">advocate</div>
+            <div class="opt" onclick="pick(19,1)">① 회피하다</div>
+            <div class="opt" onclick="pick(19,2)">② 반대하다</div>
+            <div class="opt" onclick="pick(19,3)">③ 옹호하다, 지지하다</div>
+            <div class="opt" onclick="pick(19,4)">④ 진보된</div>
+            <div class="ans" id="a19"><b>정답:</b> ③ 옹호하다, 지지하다 | 반의어: ②반대하다 | 유사: ④진보된(advanced)</div>
+        </div>
+
+        <!-- 문제 20 -->
+        <div class="q" id="q20">
+            <p><b>문제 20</b></p>
+            <div class="word">establish</div>
+            <div class="opt" onclick="pick(20,1)">① 부동산</div>
+            <div class="opt" onclick="pick(20,2)">② 확립하다</div>
+            <div class="opt" onclick="pick(20,3)">③ 파괴하다</div>
+            <div class="opt" onclick="pick(20,4)">④ 탈출하다</div>
+            <div class="ans" id="a20"><b>정답:</b> ② 확립하다 | 반의어: ③파괴하다 | 유사: ①부동산(estate)</div>
+        </div>
+
+        <button id="submitBtn" onclick="check()">✅ 제출하기</button>
+
+        <div class="result" id="result">
+            <h2>🎉 테스트 완료!</h2>
+            <div class="big" id="score"></div>
+            <p id="msg"></p>
+            <p><b>정답 개수:</b> <span id="cnt">0</span> / 20</p>
+            <p><b>소요 시간:</b> <span id="time">0:00</span></p>
+            <button onclick="restart()">🔄 다시하기</button>
+        </div>
+    </div>
+
+    <script>
+        // 정답 배열
+        var correct = [2,2,2,3,1,1,2,1,2,3,1,2,3,2,2,1,2,3,3,2];
+        var chosen = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+        var startTime = new Date();
+        var submitted = false;
+        
+        // 타이머
+        setInterval(function() {
+            var now = new Date();
+            var sec = Math.floor((now - startTime) / 1000);
+            var m = Math.floor(sec / 60);
+            var s = sec % 60;
+            var timeStr = m + ':' + (s < 10 ? '0' : '') + s;
+            document.getElementById('timer').innerHTML = timeStr;
+        }, 1000);
+
+        // 선택 함수
+        function pick(q, a) {
+            if (submitted) return;
+            
+            chosen[q-1] = a;
+            var box = document.getElementById('q' + q);
+            var opts = box.getElementsByClassName('opt');
+            
+            for(var i = 0; i < opts.length; i++) {
+                opts[i].className = 'opt';
+            }
+            opts[a-1].className = 'opt sel';
+            
+            console.log('문제 ' + q + ' 선택: ' + a);
+        }
+
+        // 채점 함수
+        function check() {
+            console.log('제출하기 버튼 클릭됨!');
+            
+            if (submitted) {
+                console.log('이미 제출됨');
+                return;
+            }
+
+            var nm = document.getElementById('name').value.trim();
+            if(nm == '') {
+                alert('학년 반 번호를 입력하세요!');
+                document.getElementById('name').focus();
+                return;
+            }
+
+            console.log('학생 정보:', nm);
+            console.log('선택한 답:', chosen);
+            
+            // 제출 버튼 비활성화
+            submitted = true;
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').innerHTML = '제출 완료';
+            document.getElementById('submitBtn').style.background = '#ccc';
+
+            var score = 0;
+            
+            // 채점
+            for(var i = 0; i < 20; i++) {
+                var q = i + 1;
+                var box = document.getElementById('q' + q);
+                var opts = box.getElementsByClassName('opt');
+                var ans = document.getElementById('a' + q);
+                
+                if(chosen[i] == correct[i]) {
+                    score++;
+                    box.className = 'q ok';
+                    if(chosen[i] > 0) {
+                        opts[chosen[i]-1].className = 'opt good';
+                    }
+                } else {
+                    box.className = 'q no';
+                    if(chosen[i] > 0) {
+                        opts[chosen[i]-1].className = 'opt bad';
+                    }
+                    opts[correct[i]-1].className = 'opt good';
+                }
+                ans.className = 'ans show';
+            }
+
+            console.log('맞은 개수:', score);
+
+            var pts = score * 5;
+            document.getElementById('score').innerHTML = pts + '점';
+            document.getElementById('cnt').innerHTML = score;
+            document.getElementById('time').innerHTML = document.getElementById('timer').innerHTML;
+            
+            var msg = '';
+            if(pts == 100) msg = '🎉 완벽합니다!';
+            else if(pts >= 85) msg = '👏 훌륭해요!';
+            else if(pts >= 70) msg = '😊 좋아요!';
+            else if(pts >= 60) msg = '💪 조금만 더!';
+            else msg = '📖 복습이 필요해요!';
+            
+            document.getElementById('msg').innerHTML = msg;
+            document.getElementById('result').className = 'result show';
+            
+            // 결과로 스크롤
+            setTimeout(function() {
+                var resultDiv = document.getElementById('result');
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+            
+            console.log('채점 완료!');
+        }
+
+        // 다시하기
+        function restart() {
+            location.reload();
+        }
+
+        // 페이지 로드 시
+        window.onload = function() {
+            console.log('페이지 로드 완료');
+            document.getElementById('name').focus();
+        };
+    </script>
+</body>
+</html>
